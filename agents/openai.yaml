@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Close Reading"
+  short_description: "Trace narrative turns through voice, gesture and editing"
+  default_prompt: "Use $video-close-reading to show how this video works, test a key transition and give me something specific to try."

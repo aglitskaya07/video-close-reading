@@ -1,0 +1,44 @@
+{
+  "title": "When does the answer appear?",
+  "question": "Can the viewer solve the problem before the teacher explains it?",
+  "reading": "In this fictional demonstration the hand leaves the frame long enough for us to compare the two lines. Try the shorter version before reading my interpretation.",
+  "duration": 12,
+  "focus": 2,
+  "coverage": "Illustrative timings for a made-up 12-second silent lesson. Replace all observations, timings and media before use.",
+  "scenes": [
+    {
+      "start": 0, "title": "A choice", "act": "Predict", "clip": [0.2, 3.8],
+      "quote": "Which line is longer?", "translation": "Text written on the card",
+      "cues": [[0, "Look at the two lines."], [2, "A finger points to the blue line."]],
+      "observation": "The hand covers the left ends of both lines.",
+      "interpretation": "We can guess from the right ends. We cannot check the starting points yet.",
+      "limit": "The occlusion is clear. It could also be incidental.",
+      "practice": "Film a choice with both options visible. Ask when a viewer first chooses."
+    },
+    {
+      "start": 4, "title": "A clear view", "act": "Reconsider", "clip": [4, 8.95],
+      "cues": [[4, "The hand leaves."], [4.6, "Both starting points are visible."], [7, "The ruler enters from below."]],
+      "observation": "From 4.6 to 7.0 seconds both lines are unobstructed. Earlier the hand covered their left ends.",
+      "interpretation": "The hold gives the viewer time to compare the two ends before the ruler settles the question.",
+      "limit": "The interval is visible. A viewer who picked the answer earlier might experience it as a delay.",
+      "practice": "Record the same reveal twice. Vary only the hold. Ask which detail the viewer used to decide.",
+      "test": {
+        "question": "When did you decide which line was longer?",
+        "takes": [
+          {"label": "Original", "range": [4, 8.95]},
+          {"label": "Shorter hold", "range": [4, 8.95], "omit": [4.9, 6.7]}
+        ],
+        "reveal": "The shorter cut removes about 1.8 s from the unobstructed view. The hand and ruler may still guide attention in both versions. Compare your first answer with the moment the ruler arrives."
+      }
+    },
+    {
+      "start": 9, "title": "The ruler settles it", "act": "Check", "clip": [9, 12],
+      "cues": [[9, "Follow the ruler."], [10, "The left ends line up."]],
+      "observation": "The ruler touches both ends. The image holds for another two seconds.",
+      "interpretation": "This hold lets us verify the answer. The earlier one let us guess.",
+      "limit": "The two holds have different content. Their durations alone cannot explain the contrast.",
+      "practice": "Hold the answer until a second viewer can explain why it is correct."
+    }
+  ],
+  "method": "These scenes are invented to show the file format. No media or measurements are bundled."
+}

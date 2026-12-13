@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
+<title>Video Close Reading</title>
+<style>
+:root{--ink:#201f1e;--accent:#a2144d;--rule:#d8d6cf;--paper:#f9f8f4;--dim:#625f59;color:var(--ink);background:var(--paper);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{max-width:1390px;padding:0 clamp(16px,4.2vw,64px) 55px;margin:auto}h1,h2,p,blockquote{margin:0}p+p{margin-top:8px}h1,h2,blockquote,.serif{font-family:Georgia,serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(34px,4.5vw,64px);letter-spacing:-.035em;margin:19px 0 8px}h2{font-size:clamp(27px,2.4vw,36px);letter-spacing:-.02em;margin:5px 0 12px}
+h3,.kicker,summary{font-size:.77rem;line-height:1.4;text-transform:uppercase;letter-spacing:.105em;font-weight:680;color:var(--accent);margin:18px 0 6px}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.between{justify-content:space-between}header{padding:16px 0;border-bottom:1px solid var(--ink)}header .kicker{margin:0}
+button,select,.file{font:inherit;font-size:.88rem;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:5px;min-height:39px;padding:7px 12px;cursor:pointer;max-width:100%}button:disabled{opacity:.42;cursor:default}
+button:hover:enabled,.file:hover,button[aria-pressed=true],button[aria-current=true]{border-color:var(--accent);color:var(--accent);background:#fff0f5}.primary,.primary:hover:enabled{color:white;background:var(--accent);border-color:var(--accent)}
+:focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:3px}.file{position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#question{font-size:clamp(17px,1.65vw,24px);max-width:85ch;line-height:1.35}nav{margin:20px 0 17px;border-block:1px solid var(--rule);padding:10px 0}nav button{border:0;padding:5px 9px}
+main{display:grid;grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}article,.left{min-width:0}.left{position:sticky;top:10px}
+#stage{background:#121212;color:white;position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border-radius:4px}video{display:block;width:100%;height:100%;position:absolute;inset:0}
+#veil{padding:22px;text-align:center;max-width:44ch;position:relative;pointer-events:none;color:#f8f4eb}#stage.hide video{opacity:0;pointer-events:none}#cue{padding:12px 0;display:grid;grid-template-columns:auto 1fr;gap:13px;font-size:1.04rem;min-height:68px}
+time,#time,.num{font-variant-numeric:tabular-nums;color:var(--accent);font-size:.89rem}#time{font-family:ui-monospace,monospace}#chart{position:relative}canvas{width:100%;height:99px;background:white;display:block}#scrub{display:block;margin:0;width:100%;height:30px;accent-color:var(--accent);cursor:pointer}
+.muted,small{font-size:.86rem;color:var(--dim)}#pick{flex:1;min-width:0;text-overflow:ellipsis}#act{margin-top:17px}blockquote{font-size:1.34rem;line-height:1.28;margin:10px 0}
+#test{padding:14px 0;margin-top:16px;border-block:1px solid var(--rule)}#test h3{margin:0 0 8px}#takes{margin:10px 0}#reveal{margin-top:10px}#notes{margin-top:12px}#notes button{display:flex;gap:10px;text-align:left;width:100%;border:0;border-bottom:1px solid var(--rule);padding:9px 5px}
+details{border-top:1px solid var(--rule);margin-top:16px}summary{cursor:pointer}footer{margin-top:30px;border-top:1px solid var(--ink);padding-top:20px;max-width:92ch}footer p{font-size:1rem}#print{display:none}body{overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr}.left{position:static}body{font-size:15px}button,select,.file{padding:7px 10px;min-height:40px}#cue{min-height:0}#act{margin-top:14px}nav{margin:14px 0}nav.row{gap:4px}header{padding:10px 0}}
+@media print{header,nav,main{display:none!important}#print{display:block}#print section{break-inside:avoid;border-top:1px solid;padding:15px 0}footer{border:0}body{background:white;font-size:11pt;padding:0}}
+</style>
+</head>
+<body>
+<header><span class="kicker">Video close reading</span><div class="row"><span id="time"></span><label class="file">Choose recording<input id="file" type="file" accept="video/*,audio/*"></label></div></header>
+<h1 id="title"></h1><p id="question" class="serif"></p>
+<nav class="row" id="arc" aria-label="Movements"></nav>
+<main>
+<section class="left" aria-label="Replay">
+<div id="stage"><video id="film" controls playsinline preload="auto"></video><p id="veil">Choose the source recording above. You can read every scene without it.</p></div>
+<div id="cue"><time id="at"></time><span id="hint"></span></div>
+<div id="chart" hidden><canvas id="wave" aria-label="Recorded level and stable pitch in the selected passage"></canvas><small id="legend"></small></div>
+<input type="range" min="0" step=".01" id="scrub" aria-label="Source time">
+<div class="row"><button id="play" class="primary">Play</button><button id="clip">Replay passage</button><button id="ears" aria-pressed="false">Listen only</button><button id="eyes" aria-pressed="false">Mute</button><select id="speed" aria-label="Speed"><option>1×</option><option>0.75×</option><option>0.5×</option></select></div>
+<p class="muted" id="status" role="status"></p>
+</section>
+<article>
+<div class="row"><button id="back" aria-label="Previous scene">←</button><select id="pick" aria-label="All scenes"></select><button id="next" aria-label="Next scene">→</button></div>
+<p id="act" class="kicker"></p><h2 id="scene"></h2>
+<blockquote id="quote"></blockquote><p class="muted" id="translation"></p>
+<section id="test" hidden><h3>Try it first</h3><p id="ask"></p><div class="row" id="takes"></div><button id="show">Reveal the change</button><div id="reveal" hidden></div></section>
+<div id="findings"><h3>What changes</h3><p id="obs"></p><h3>One reading</h3><p id="reading"></p><h3>How sure?</h3><p id="limit"></p><h3>Try it yourself</h3><p id="practice"></p></div>
+<details open><summary>Timed notes</summary><div id="notes"></div></details>
+</article>
+</main>
+<footer><h2>Across the whole piece</h2><p id="whole"></p><h3>Coverage and method</h3><p id="coverage"></p><p id="method"></p></footer>
+<section id="print" aria-label="Notes for printing"></section>
+<script type="application/json" id="payload">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const {study:d,media,metrics:m}=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s;
+const f=$('film'),sc=d.scenes,N=sc.length,clamp=x=>Math.max(0,Math.min(x,d.duration));
+const fmt=x=>{let k=Math.round(x*100);return String(Math.floor(k/6000)).padStart(2,'0')+':'+String(Math.floor(k/100)%60).padStart(2,'0')+'.'+String(k%100).padStart(2,'0')};
+const button=(caption,fn)=>{const b=document.createElement('button');b.textContent=caption;b.onclick=fn;return b};
+let idx=-1,t=sc[(d.focus||1)-1].clip[0],ready=false,segment=null,blob='',ears=false,raf=0,grid=null,known=new Set(),waiting=false;
+function status(s){txt('status',s)}
+function sceneAt(x){let k=0;while(k+1<N&&sc[k+1].start<=x+.00001)k++;return k}
+function go(x,play=false,range=null){
+  f.pause();t=clamp(x);segment=range;waiting=false;
+  if(ready){f.currentTime=Math.min(t,f.duration);status('')}else if(play){status('Choose the matching local recording to play this passage.');segment=null}
+  sync();if(play&&ready)start()
+}
+function start(){if(!ready){status('Choose the recording first.');return}f.play().catch(e=>{if(e.name!=='AbortError')status('Playback unavailable. Check the source or choose a compatible file.')})}
+function focus(i){if(i>=0&&i<N)go(sc[i].start)}
+function display(i){
+ idx=i;const s=sc[i];$('pick').value=i;$('back').disabled=!i;$('next').disabled=i===N-1;
+ Array.from($('arc').children).forEach(b=>b.setAttribute('aria-current',b.dataset.act===s.act));
+ txt('act',s.act+'  /  '+fmt(s.start));txt('scene',s.title);
+ for(const [id,k] of [['quote','quote'],['translation','translation'],['obs','observation'],['reading','interpretation'],['limit','limit'],['practice','practice']]){
+  txt(id,s[k]||'');$(id).hidden=!s[k]
+ }
+ $('notes').replaceChildren();s.cues.forEach(([at,note])=>{let b=button('',()=>go(at,true));let tm=document.createElement('time');tm.textContent=fmt(at);b.append(tm,document.createTextNode(note));$('notes').append(b)});
+ $('test').hidden=!s.test;$('findings').hidden=false;
+ if(s.test){
+  let test=s.test;txt('ask',test.question);$('takes').replaceChildren();$('reveal').replaceChildren();
+  test.takes.forEach((take,n)=>{
+   let l=String.fromCharCode(65+n),b=button('Play '+l,()=>go(take.range[0],true,{...take,owner:i,skip:false}));
+   $('takes').append(b);let p=document.createElement('p');p.textContent=l+'  /  '+take.label+'   '+fmt(take.range[0])+' – '+fmt(take.range[1])+(take.omit?'  ·  skip '+fmt(take.omit[0])+' – '+fmt(take.omit[1]):'');$('reveal').append(p)
+  });
+  let p=document.createElement('p');p.textContent=test.reveal;$('reveal').append(p);
+  function reveal(){const seen=known.has(i);$('findings').hidden=!seen;$('reveal').hidden=!seen;txt('show',seen?'Hide the explanation':'Reveal the change')}
+  $('show').onclick=()=>{known.has(i)?known.delete(i):known.add(i);reveal()};reveal()
+ }
+}
+function graph(){
+ if(!grid)return;const [a,b]=sc[idx].clip,c=$('wave'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ const scale=window.devicePixelRatio||1;c.width=w*scale;c.height=h*scale;let g=c.getContext('2d');g.scale(scale,scale);
+ const hz=j=>grid.getUint16(4*j+2,true),db=j=>grid.getUint16(4*j,true),limit=grid.byteLength/4;
+ const x=k=>w*(k-a)/(b-a);let first=Math.ceil(a*100),last=Math.min(limit,Math.ceil(b*100));
+ let pos=false;g.beginPath();g.strokeStyle='#a2144d';g.lineWidth=1.8;
+ for(let j=first;j<last;j++){
+  const u=x(j/100),lvl=Math.min(1,Math.max(0,(67-db(j))/67)),v=hz(j);
+  g.fillStyle=-db(j)<m.threshold?'#e7e5df':'#8f999f';g.fillRect(u,h-1,Math.max(1,w/((b-a)*100)),-lvl*36);
+  if(!v||!m.band){pos=false;continue}
+  let y=4+(1-Math.log(v/m.band[0])/Math.log(m.band[1]/m.band[0]))*53;
+  if(pos)g.lineTo(u,y);else g.moveTo(u,y);pos=true
+ }
+ g.stroke();const k=Math.floor(t*100);let info='';
+ if(t>=a&&t<b){g.fillStyle='#252525';g.fillRect(x(t),0,1.5,h);if(k<limit)info='   /   '+(-db(k))+' dBFS'+(hz(k)?'   '+hz(k)+' Hz':'')}
+ txt('legend',fmt(a)+' – '+fmt(b)+'   /   Level'+(m.band?' in gray, pitch in pink':' in gray')+info)
+}
+function sync(){
+ const i=segment?segment.owner:sceneAt(t);if(idx!==i)display(i);
+ const s=sc[i];let c=-1;while(c+1<s.cues.length&&s.cues[c+1][0]<=t+.0001)c++;
+ const other=sceneAt(t)!==idx;const cue=(!other&&c>=0)?s.cues[c]:[t,other?'Comparison passage':s.title];
+ txt('at',fmt(cue[0]));txt('hint',cue[1]);txt('time',fmt(t)+' / '+fmt(d.duration));$('scrub').value=t;
+ Array.from($('notes').children).forEach((b,n)=>b.setAttribute('aria-current',!other&&c===n));graph()
+}
+function track(){
+ if(!ready||waiting||f.seeking)return;t=clamp(f.currentTime);
+ if(segment){
+  const r=segment;
+  if(r.omit&&!r.skip&&t>=r.omit[0]&&t<r.omit[1]){r.skip=true;t=r.omit[1];f.currentTime=t}
+  if(t>=r.range[1]-.005){f.pause();waiting=true;t=r.range[1];segment=null;syncAtEnd(r.owner);return}
+ }
+ sync()
+}
+function syncAtEnd(i){segment={owner:i};sync();segment=null;status('Passage complete.')}
+function loop(){track();if(!f.paused)raf=requestAnimationFrame(loop)}
+function veil(){
+ $('stage').classList.toggle('hide',ears);$('veil').hidden=ready&&!ears&&f.videoWidth>0;
+ txt('veil',!ready?'Choose the matching recording above. All written notes are available offline.':ears?'Listening without the picture':'Audio recording')
+}
+function load(url){f.pause();ready=false;segment=null;veil();$('speed').selectedIndex=0;f.src=url;f.load()}
+function toggleMute(v){f.muted=v;$('eyes').setAttribute('aria-pressed',v);txt('eyes',v?'Unmute':'Mute')}
+$('file').onchange=e=>{let file=e.target.files[0];if(!file)return;if(blob)URL.revokeObjectURL(blob);blob=URL.createObjectURL(file);load(blob)};
+f.onloadedmetadata=()=>{
+ if(!Number.isFinite(f.duration)||Math.abs(f.duration-d.duration)>Math.min(1,d.duration*.02+.1)){status('The recording has a different duration. Choose the same cut.');f.removeAttribute('src');f.load();return}
+ ready=true;veil();go(t)
+};
+f.onerror=()=>{ready=false;veil();status('Recording unavailable. Choose the original file above.')};
+f.onplay=()=>{waiting=false;txt('play','Pause');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+f.onpause=()=>{txt('play','Play');cancelAnimationFrame(raf)};
+f.onseeking=()=>{waiting=false;if(segment&&(f.currentTime<segment.range[0]-.05||f.currentTime>segment.range[1]+.05))segment=null};
+f.onseeked=track;f.ontimeupdate=track;f.onvolumechange=()=>{$('eyes').setAttribute('aria-pressed',f.muted);txt('eyes',f.muted?'Unmute':'Mute')};
+$('play').onclick=()=>{if(f.paused){if(t>=d.duration-.01)go(0);start()}else f.pause()};
+$('clip').onclick=()=>go(sc[idx].clip[0],true,{range:sc[idx].clip,owner:idx});
+$('back').onclick=()=>focus(idx-1);$('next').onclick=()=>focus(idx+1);$('pick').onchange=e=>focus(+e.target.value);
+$('speed').onchange=e=>f.playbackRate=parseFloat(e.target.value);
+$('scrub').max=d.duration;$('scrub').oninput=e=>go(+e.target.value);
+$('ears').onclick=()=>{ears=!ears;$('ears').setAttribute('aria-pressed',ears);txt('ears',ears?'Show picture':'Listen only');if(ears)toggleMute(false);veil()};
+$('eyes').onclick=()=>{if(ears){ears=false;$('ears').setAttribute('aria-pressed',false);txt('ears','Listen only');veil()}toggleMute(!f.muted)};
+document.title=d.title;for(const k of ['title','question','coverage','method'])txt(k,d[k]);txt('whole',d.reading);
+sc.forEach((s,i)=>{
+ $('pick').add(new Option((i+1)+' / '+N+'    '+s.title,i));
+ if(!i||sc[i-1].act!==s.act){let b=button(s.act,()=>focus(i));b.dataset.act=s.act;$('arc').append(b)}
+ const sec=document.createElement('section');for(const line of [fmt(s.start)+'   '+s.act+'   /   '+s.title,s.quote,s.translation,...s.cues.map(c=>fmt(c[0])+'   '+c[1]),s.observation,s.interpretation,s.limit,s.test?.question,s.test?.reveal,s.practice]){
+ if(!line)continue;let p=document.createElement(sec.children.length?'p':'h3');p.textContent=line;sec.append(p)
+ }$('print').append(sec)
+});
+if(m){let bytes=Uint8Array.from(atob(m.grid),c=>c.charCodeAt(0));grid=new DataView(bytes.buffer);$('chart').hidden=false;window.addEventListener('resize',graph)}
+sync();veil();if(media)load(media);
+</script>
+</body>
+</html>
