@@ -2,6 +2,8 @@
 
 **English** · [По-русски](README.ru.md)
 
+[**Open the live demo**](https://aglitskaya07.github.io/video-close-reading/) · [Демо на русском](https://aglitskaya07.github.io/video-close-reading/ru/)
+
 Which part of a talk gave you goosebumps? When did you stop following a demo? Did the pause matter, or had the slide already given the answer away?
 
 Video Close Reading is a skill for an AI assistant that can see and hear video. It follows the whole story, then slows down at the moments that change how you read it. You get a passage to replay, a way to challenge the explanation and something concrete to try in your own work.
@@ -10,9 +12,11 @@ Video Close Reading is a skill for an AI assistant that can see and hear video. 
 
 ## Try a 12-second example
 
-[Download the interactive demo](downloads/demo-en.html?raw=true) and open the HTML file in a browser. The silent animation is inside. Play A and B in the second scene. At what point did you have enough information to choose a line? Reveal the edit, then see what the next hold is doing.
+[Open the interactive demo](https://aglitskaya07.github.io/video-close-reading/). The silent animation is ready to play. Play A and B in the second scene. At what point did you have enough information to choose a line? Reveal the edit, then see what the next hold is doing.
 
-![Scene two in the offline player, with two versions of the same reveal](docs/preview-en.png)
+[![Scene two in the offline player, with two versions of the same reveal](docs/preview-en.png)](https://aglitskaya07.github.io/video-close-reading/)
+
+[Download a copy for offline use](downloads/demo-en.html?raw=true)
 
 This small example isolates a timing decision. A spoken video adds the sound of the words, the speaker’s movement and any response from the room.
 
@@ -53,3 +57,5 @@ python3 tools/check.py
 ```
 
 To regenerate the standalone teaching examples, run `python3 tools/demo.py --font "/path/to/font.ttf"` with FFmpeg, Pillow and a font that includes Latin and Cyrillic. The examples use an original animation. No speaker footage, credentials or private notes are included.
+
+After refreshing the examples, run `python3 tools/site.py` to rebuild both live pages. GitHub Pages serves only `docs/` from `main`.
